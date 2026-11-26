@@ -138,4 +138,17 @@ final class CompleteTest extends TestCase
         $this->assertArrayNotHasKey('user', $_SESSION);
         $this->assertArrayNotHasKey('login', $_SESSION);
     }
+
+    public function testItDoesNotSignInAnAgent(): void
+    {
+        // Arrange
+        $sub = $this->data->machine('bot');
+
+        // Act
+        $returnTo = $this->flow->complete($this->data->users->find($sub), 'bot', '203.0.113.9', 'agent');
+
+        // Assert
+        $this->assertSame('/login', $returnTo);
+        $this->assertArrayNotHasKey('user', $_SESSION);
+    }
 }

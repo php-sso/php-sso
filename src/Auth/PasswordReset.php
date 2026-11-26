@@ -157,6 +157,7 @@ final class PasswordReset
     public function refusal(array $user): ?string
     {
         return match (true) {
+            !UserState::isPerson($user) => 'Only people have a password.',
             UserState::isLocked($user) => 'The account is locked: unlock it first.',
             !is_string($user['password_hash'] ?? null) => 'The account has no password: the person signs in another way.',
             filter_var($user['email'] ?? '', FILTER_VALIDATE_EMAIL) === false => 'The account has no usable email address.',

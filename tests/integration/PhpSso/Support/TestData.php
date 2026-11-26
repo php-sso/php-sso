@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\integration\PhpSso\Support;
 
+use PhpSso\Store\AccountType;
 use PhpSso\Store\Sql\Connection;
 use PhpSso\Store\Clients;
 use PhpSso\Store\Groups;
@@ -46,6 +47,12 @@ final class TestData
     public function user(string $username): string
     {
         return $this->users->create(['username' => $username, 'password' => 'secret-pass', 'name' => ucfirst($username), 'email' => $username . '@example.com', 'email_verified' => true, 'is_admin' => false]);
+    }
+
+    /** An account that is not a person (an agent unless said otherwise), without an email address unless one is given. */
+    public function machine(string $username, string $email = '', AccountType $type = AccountType::Agent): string
+    {
+        return $this->users->create(['username' => $username, 'password' => null, 'name' => ucfirst($username), 'email' => $email, 'email_verified' => $email !== '', 'is_admin' => false, 'type' => $type]);
     }
 
     public function client(string $clientId, bool $restricted = false): void

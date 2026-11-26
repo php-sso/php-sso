@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\integration\PhpSso\Store\Users;
 
+use DomainException;
 use PhpSso\Store\Users;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
@@ -86,5 +87,18 @@ final class SetMustChangePasswordTest extends TestCase
 
         // Assert
         $this->assertSame(1, (int) $data->users->find($sub)['must_change_password']);
+    }
+
+    public function testItRefusesToFlagAnAgent(): void
+    {
+        // Arrange
+        $data = new TestData();
+        $sub = $data->machine('bot');
+        $this->expectException(DomainException::class);
+
+        // Act
+        $data->users->setMustChangePassword($sub, true);
+
+        // Assert (the exception above)
     }
 }

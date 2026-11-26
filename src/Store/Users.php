@@ -30,7 +30,7 @@ interface Users
 
     public function findByUsername(string $username): ?array;
 
-    /** The person with this email address (ignoring case), or null when no one or more than one has it. */
+    /** The person with this email address (ignoring case), or null when no one or more than one has it. People only. */
     public function findByEmail(string $email): ?array;
 
     public function count(): int;
@@ -41,12 +41,14 @@ interface Users
     public function emailTaken(string $email, ?string $exceptSub = null): bool;
 
     /**
-     * @param array{username: string, password: string|null, name: string, email: string, email_verified: bool, is_admin: bool, must_change_password?: bool} $data
+     * @param array{username: string, password: string|null, name: string, email: string, email_verified: bool, is_admin: bool, must_change_password?: bool, type?: AccountType, created_by_client?: string|null} $data
+     *     the type is a person unless given; `created_by_client` is the app that made the account
      * @return string the new user's `sub`; a null password creates a person with no local password
+     * @throws \DomainException for an account that is not a person, with a password or administrator rights (update(), setPassword() and setMustChangePassword() too)
      */
     public function create(array $data): string;
 
-    /** Same fields as create(); an empty password keeps the current one, and a missing `must_change_password` leaves the flag as it is. */
+    /** Same fields as create() (the type and creator never change); an empty password keeps the current one, and a missing `must_change_password` leaves the flag as it is. */
     public function update(string $sub, array $data): void;
 
     public function updateProfile(string $sub, string $name, string $email, bool $emailVerified): void;

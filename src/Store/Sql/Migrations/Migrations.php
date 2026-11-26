@@ -20,6 +20,7 @@ final class Migrations
             new AddClientRegistrar(),
             new AddResourceIndicators(),
             new CreateUserIpRules(),
+            new AddAccountTypes(),
         ];
     }
 }

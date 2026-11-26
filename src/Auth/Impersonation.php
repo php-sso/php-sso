@@ -32,6 +32,7 @@ final class Impersonation
     {
         return match (true) {
             $target['sub'] === $admin['sub'] => 'That is you.',
+            !UserState::isPerson($target) => 'Only people can be impersonated.',
             UserState::isLocked($target) => "{$target['name']} is locked. Unlock the account first.",
             (bool) $target['is_admin'] => 'Administrators cannot be impersonated.',
             default => null,

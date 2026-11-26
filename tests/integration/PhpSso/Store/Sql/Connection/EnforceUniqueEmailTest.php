@@ -57,4 +57,19 @@ final class EnforceUniqueEmailTest extends TestCase
         // Assert
         $this->assertNotSame('', $sub);
     }
+
+    public function testSeveralAccountsMayHaveNoAddress(): void
+    {
+        // Arrange
+        $data = new TestData();
+        $data->machine('bot');
+        $data->machine('helper');
+        $data->db->enforceUniqueEmail(true);
+
+        // Act
+        $sub = $data->machine('worker');
+
+        // Assert
+        $this->assertNotSame('', $sub);
+    }
 }

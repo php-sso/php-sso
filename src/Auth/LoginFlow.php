@@ -201,7 +201,8 @@ final class LoginFlow
      */
     public function complete(array $user, string $identifier, string $ip, string $userAgent, ?array $amr = null): string
     {
-        if (UserState::isLocked($user)) { // locked between the password and the end of the sign-in
+        // Locked between the password and the end of the sign-in; or not a person, and only people get a browser session.
+        if (UserState::isLocked($user) || !UserState::isPerson($user)) {
             unset($_SESSION['login']);
 
             return '/login';

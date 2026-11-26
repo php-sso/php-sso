@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace PhpSso\Store\Sql;
 
+use DomainException;
 use PDO;
+use PhpSso\Store\AccountType;
+use PhpSso\Store\UserState;
 
 final class SqlUsers implements \PhpSso\Store\Users
 {
@@ -121,11 +124,11 @@ final class SqlUsers implements \PhpSso\Store\Users
         return $stmt->fetch() ?: null;
     }
 
-    /** The person with this email address (ignoring case), or null when no one or more than one has it. */
+    /** The person with this email address (ignoring case), or null when no one or more than one has it. People only. */
     public function findByEmail(string $email): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM users WHERE ' . $this->dialect->ci('email') . ' = ' . $this->dialect->ciValue('?') . ' LIMIT 2');
-        $stmt->execute([$email]);
+        $stmt = $this->pdo->prepare('SELECT * FROM users WHERE ' . $this->dialect->ci('email') . ' = ' . $this->dialect->ciValue('?') . ' AND email <> \'\' AND type = ? LIMIT 2');
+        $stmt->execute([$email, AccountType::Person->value]);
         $rows = $stmt->fetchAll();
 
         return count($rows) === 1 ? $rows[0] : null;
@@ -151,24 +154,33 @@ final class SqlUsers implements \PhpSso\Store\Users
     }
 
     /**
-     * @param array{username: string, password: string|null, name: string, email: string, email_verified: bool, is_admin: bool, must_change_password?: bool} $data
+     * @param array{username: string, password: string|null, name: string, email: string, email_verified: bool, is_admin: bool, must_change_password?: bool, type?: AccountType, created_by_client?: string|null} $data
      * @return string the new user's `sub`; a null password creates a person with no local password
+     * @throws DomainException for an account that is not a person, with a password or administrator rights
      */
     public function create(array $data): string
     {
+        $type = $data['type'] ?? AccountType::Person;
+        if ($type !== AccountType::Person) {
+            $this->refuseForNonPerson($data['password'] !== null, $data['is_admin'], $data['must_change_password'] ?? false);
+        }
         $sub = self::uuid();
-        $this->pdo->prepare('INSERT INTO users (sub, username, password_hash, name, email, email_verified, is_admin, must_change_password)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([
+        $this->pdo->prepare('INSERT INTO users (sub, username, password_hash, name, email, email_verified, is_admin, must_change_password, type, created_by_client)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([
             $sub, $data['username'], $data['password'] === null ? null : password_hash($data['password'], PASSWORD_DEFAULT),
             $data['name'], $data['email'], (int) $data['email_verified'], (int) $data['is_admin'], (int) ($data['must_change_password'] ?? false),
+            $type->value, $data['created_by_client'] ?? null,
         ]);
 
         return $sub;
     }
 
-    /** Same fields as create(); an empty password keeps the current one, and a missing `must_change_password` leaves the flag as it is. */
+    /** Same fields as create() (the type and creator never change); an empty password keeps the current one, and a missing `must_change_password` leaves the flag as it is. */
     public function update(string $sub, array $data): void
     {
+        if ($this->isNonPerson($sub)) {
+            $this->refuseForNonPerson($data['password'] !== '', $data['is_admin'], $data['must_change_password'] ?? false);
+        }
         $this->pdo->prepare('UPDATE users SET username = ?, name = ?, email = ?, email_verified = ?, is_admin = ? WHERE sub = ?')
             ->execute([$data['username'], $data['name'], $data['email'], (int) $data['email_verified'], (int) $data['is_admin'], $sub]);
 
@@ -196,12 +208,18 @@ final class SqlUsers implements \PhpSso\Store\Users
     /** Requires (or stops requiring) the person to choose a new password at their next sign-in. */
     public function setMustChangePassword(string $sub, bool $must): void
     {
+        if ($must && $this->isNonPerson($sub)) {
+            $this->refuseForNonPerson(false, false, true);
+        }
         $this->pdo->prepare('UPDATE users SET must_change_password = ? WHERE sub = ?')->execute([(int) $must, $sub]);
     }
 
     /** Sets a password the person chose, which also ends any requirement to choose one. */
     public function setPassword(string $sub, string $password): void
     {
+        if ($this->isNonPerson($sub)) {
+            $this->refuseForNonPerson(true, false, false);
+        }
         $this->pdo->prepare('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE sub = ?')
             ->execute([password_hash($password, PASSWORD_DEFAULT), $sub]);
     }
@@ -240,6 +258,24 @@ final class SqlUsers implements \PhpSso\Store\Users
             $insert->execute([$sub, $id]);
         }
         $this->pdo->commit();
+    }
+
+    private function isNonPerson(string $sub): bool
+    {
+        $user = $this->find($sub);
+
+        return $user !== null && !UserState::isPerson($user);
+    }
+
+    /** The store keeps these rules itself, so no caller can give an agent or a service a way to sign in as a person. */
+    private function refuseForNonPerson(bool $password, bool $admin, bool $mustChangePassword): void
+    {
+        if ($password || $mustChangePassword) {
+            throw new DomainException('Only a person can have a password.');
+        }
+        if ($admin) {
+            throw new DomainException('Only a person can be an administrator.');
+        }
     }
 
     /** Random UUID v4. The `sub` claim must never change, so it is independent of the (editable) username. */

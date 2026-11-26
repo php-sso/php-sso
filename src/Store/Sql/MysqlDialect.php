@@ -101,13 +101,13 @@ final class MysqlDialect implements Dialect
             return;
         }
 
-        $duplicates = $pdo->query('SELECT LOWER(email) FROM users GROUP BY LOWER(email) HAVING COUNT(*) > 1 ORDER BY 1 LIMIT 10')->fetchAll(PDO::FETCH_COLUMN);
+        $duplicates = $pdo->query('SELECT LOWER(email) FROM users WHERE email <> \'\' GROUP BY LOWER(email) HAVING COUNT(*) > 1 ORDER BY 1 LIMIT 10')->fetchAll(PDO::FETCH_COLUMN);
         if ($duplicates !== []) {
             throw new RuntimeException('Signing in by email needs a different email address for every user, but these are used more than once: '
                 . implode(', ', $duplicates) . '. Give each person their own address, or set SSO_LOGIN_IDENTIFIER=username.');
         }
         if (!$exists) {
-            $pdo->exec('CREATE UNIQUE INDEX users_email_unique ON users ((LOWER(email)))');
+            $pdo->exec('CREATE UNIQUE INDEX users_email_unique ON users ((NULLIF(LOWER(email), \'\')))');
         }
     }
 
