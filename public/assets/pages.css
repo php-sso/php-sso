@@ -1,31 +1,29 @@
-/* Built-in theme for login, account and error pages. Override the variables below, or any rule, from a theme's assets/theme.css. */
-@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Built-in theme for login, account and error pages. Colours and fonts follow the php-sso brand kit. Override the variables below, or any rule, from a theme's assets/theme.css. */
 
 :root {
-  --bg: #f1f4f3;
+  --bg: #f6f6fb;
   --surface: #ffffff;
-  --text: #17262e;
-  --muted: #586b75;
-  --line: #dbe2e0;
-  --primary: #0e6b7d;
-  --primary-strong: #0a5565;
+  --text: #14163a;
+  --muted: #55587a;
+  --line: #e1e1f0;
+  --primary: #3a3fc4;
+  --primary-strong: #2f33a8;
   --primary-text: #ffffff;
-  --tint: #e7eceb;
+  --tint: #ececf6;
   --danger: #b3392f;
   --danger-tint: #f7e4e1;
   --ok: #1d7a55;
   --ok-tint: #dff0e8;
   --radius: 8px;
-  --radius-lg: 12px;
-  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --radius-lg: 14px;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1a22; --surface: #12252f; --text: #e6eef0; --muted: #94a9b2; --line: #223943; --tint: #19303b;
-    --primary: #4fb4c6; --primary-strong: #7ccddb; --primary-text: #06222b;
+    --bg: #14163a; --surface: #1c1f4d; --text: #f6f6fb; --muted: #a4a7d0; --line: #2e326b; --tint: #252960;
+    --primary: #a9acff; --primary-strong: #c9cbff; --primary-text: #14163a;
     --danger: #ff8a7a; --danger-tint: #3a1f1f; --ok: #5cc596; --ok-tint: #143528;
     color-scheme: dark;
   }
@@ -45,7 +43,8 @@ b { font-weight: 650; }
 
 .site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(16px, 4vw, 40px); }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 650 17px/1 var(--font-display); }
-.brand .mark { width: 22px; height: 22px; border-radius: 6px; background: var(--primary); }
+.brand .mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #3a3fc4; }
+.brand .mark svg { width: 20px; height: 20px; }
 .site-nav { display: flex; gap: 18px; font-size: 14px; }
 .site-main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 16px 48px; }
 .site-foot { padding: 16px; text-align: center; color: var(--muted); font-size: 13px; }

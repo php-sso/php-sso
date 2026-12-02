@@ -41,6 +41,5 @@ Everything lives in one database: `var/sso.sqlite` unless you chose MySQL or Pos
 On first start, an empty database is seeded from the `seed` section of `config/config.php`; after that the config is no longer
 read for users or clients. With SQLite, delete `var/sso.sqlite` to start over.
 
-The panel's stylesheet and script are in `public/assets/`. The fonts there (Bricolage Grotesque and
-Instrument Sans) are bundled so the panel makes no third-party requests; both are licensed under the
-SIL Open Font License.
+The panel's stylesheet and script are in `public/assets/`. The panel uses the system fonts, so it makes no
+third-party requests and shows no font swap on load.
