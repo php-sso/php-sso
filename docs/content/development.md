@@ -15,6 +15,7 @@ docker compose up --build
 - SSO server: http://localhost:9000
 - Demo client: http://localhost:9001 (click "Sign in with php-sso", user `alice` / `password123`)
 - Second demo client: http://localhost:9002. Sign in on one and the other signs you in without asking for a password; signing out of one ends both.
+- Roles and scopes: the demo clients ask for `openid profile email groups roles` and show the roles they get, with pages that need the role `editor`, `admin` or `auditor`. `alice` is an editor everywhere (through the group `staff`), `admin` is an admin in the first client only, and `bob` / `password123` is an auditor in the second client only. The home page has a form to sign in again with other scopes (leave out `roles`, or add one you made under **Scopes**). Set `CLIENT_SCOPES` to change the default. The demo data is only seeded into an empty database, so run `docker compose down -v` to get the new user and role.
 - Admin panel: http://localhost:9000/admin (user `admin` / `admin123`, or `ADMIN_PASSWORD` if set)
 
 The first start runs `composer install` into `./vendor` (the libraries come from Packagist) and generates signing keys in

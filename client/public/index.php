@@ -22,6 +22,10 @@ $issuer = getenv('SSO_PUBLIC_URL');     // what the browser can reach; also the 
 $internal = getenv('SSO_INTERNAL_URL'); // what this container can reach
 $self = getenv('CLIENT_URL');
 $clientId = getenv('CLIENT_ID');
+// What this app asks for at sign-in. Change it with CLIENT_SCOPES, or per sign-in with the form on the home page.
+$defaultScope = getenv('CLIENT_SCOPES') ?: 'openid profile email groups roles';
+// Pages that need a role: the path and the role it asks for. The roles come from the `roles` claim of the ID token.
+$protected = ['/editor' => 'editor', '/admin-area' => 'admin', '/auditor' => 'auditor'];
 $e = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 $b64url = static fn (string $v): string => rtrim(strtr(base64_encode($v), '+/', '-_'), '=');
 
@@ -73,6 +77,8 @@ switch (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)) {
         break;
 
     case '/login':
+        // ?scope= lets you play: ask for other scopes (for example without `roles`, or with one you added in the admin panel).
+        $asked = preg_replace('/[^A-Za-z0-9:._ -]/', '', (string) ($_GET['scope'] ?? '')) ?: $defaultScope;
         $_SESSION['state'] = bin2hex(random_bytes(16));
         $_SESSION['nonce'] = bin2hex(random_bytes(16));
         $_SESSION['verifier'] = $b64url(random_bytes(32));
@@ -80,7 +86,7 @@ switch (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)) {
             'response_type' => 'code',
             'client_id' => $clientId,
             'redirect_uri' => $self . '/callback',
-            'scope' => 'openid profile email groups',
+            'scope' => $asked,
             'state' => $_SESSION['state'],
             'nonce' => $_SESSION['nonce'],
             'code_challenge' => $b64url(hash('sha256', $_SESSION['verifier'], true)),
@@ -126,6 +132,8 @@ switch (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)) {
 
         unset($_SESSION['state'], $_SESSION['nonce'], $_SESSION['verifier']);
         $_SESSION['user'] = $claims;
+        $_SESSION['scope'] = (string) ($tokens['scope'] ?? '');   // what the server actually granted
+        $_SESSION['access_token'] = $tokens['access_token'] ?? null;
         $_SESSION['sid'] = $claims['sid'] ?? null;     // identifies the SSO session, matched by back-channel logout
         $_SESSION['id_token'] = $tokens['id_token'];   // sent as id_token_hint when signing out of the SSO server
         header('Location: /');
@@ -145,12 +153,37 @@ switch (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)) {
         header('Location: /');
         break;
 
+    case '/editor':
+    case '/admin-area':
+    case '/auditor':
+        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $need = $protected[$path];
+        if (empty($_SESSION['user'])) {
+            header('Location: /login');
+            break;
+        }
+        $has = in_array($need, (array) ($_SESSION['user']['roles'] ?? []), true);
+        http_response_code($has ? 200 : 403);
+        echo '<h1>' . ($has ? 'Welcome, ' . $e($need) : 'Forbidden') . '</h1>'
+            . '<p>' . ($has ? 'You have the role <b>' . $e($need) . '</b> in this app.' : 'This page needs the role <b>' . $e($need) . '</b>, which you do not have here.') . '</p>'
+            . '<p><a href="/">Back</a></p>';
+        break;
+
     default:
         echo '<h1>Demo client</h1>';
         if (!empty($_SESSION['user'])) {
             $u = $_SESSION['user'];
+            $roles = (array) ($u['roles'] ?? []);
+            $links = [];
+            foreach ($protected as $path => $role) {
+                $links[] = '<a href="' . $path . '">' . $e($role) . ' page</a> ' . (in_array($role, $roles, true) ? '(allowed)' : '(no ' . $e($role) . ' role)');
+            }
             echo '<p>Hello <b>' . $e($u['name']) . '</b> (' . $e($u['email']) . '), sub=' . $e($u['sub']) . '</p>'
                 . '<p>Groups: ' . $e(implode(', ', $u['groups'] ?? []) ?: 'none') . '</p>'
+                . '<p>Roles: ' . $e(implode(', ', $roles) ?: 'none') . (array_key_exists('roles', $u) ? '' : ' (no <code>roles</code> claim: the roles scope was not granted)') . '</p>'
+                . '<p>Granted scopes: ' . $e($_SESSION['scope'] ?: 'unknown') . '</p>'
+                . '<ul><li>' . implode('</li><li>', $links) . '</li></ul>'
+                . '<form action="/login"><label>Sign in again with scopes <input name="scope" size="40" value="' . $e($defaultScope) . '"></label> <button>Sign in</button></form>'
                 . '<p><a href="/logout">Log out</a> · <a href="/logout-local">Log out of this app only</a></p>'
                 . '<pre>' . $e(json_encode($u, JSON_PRETTY_PRINT)) . '</pre>';
         } else {

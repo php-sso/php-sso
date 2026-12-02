@@ -133,11 +133,14 @@ return [
             'users' => [
                 'admin' => ['password' => getenv('ADMIN_PASSWORD') ?: 'admin123', 'name' => 'Administrator', 'email' => 'admin@example.com', 'is_admin' => true],
                 'alice' => ['password' => 'password123', 'name' => 'Alice Example', 'email' => 'alice@example.com', 'groups' => ['staff']],
+                // No group, so no role through one: only what is given to Bob himself.
+                'bob' => ['password' => 'password123', 'name' => 'Bob Example', 'email' => 'bob@example.com'],
             ],
             // Roles are defined once. `clients` lists the client ids that receive the role; without it every client does.
             'roles' => [
                 'editor' => ['description' => 'May edit content', 'groups' => ['staff']],
                 'admin' => ['description' => 'May manage the app', 'users' => ['admin'], 'clients' => ['demo-client']],
+                'auditor' => ['description' => 'May read the audit trail', 'users' => ['bob'], 'clients' => ['demo-client-2']],
             ],
             // secret => null makes a public client (no secret, PKCE required).
             'clients' => [
