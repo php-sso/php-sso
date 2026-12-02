@@ -123,6 +123,13 @@
         <div class="hint">Optional. When someone's session ends, this server sends a signed logout token to this address so the app can end its own session. It must be reachable from this server.</div>
         {{ m.error(errors, 'backchannel_logout_uri') }}
       </div>
+      <div class="field{{ errors.frontchannel_logout_uri is defined ? ' has-error' }}">
+        <label for="frontchannel_logout_uri">Front-channel logout URL</label>
+        <input id="frontchannel_logout_uri" name="frontchannel_logout_uri" type="url" value="{{ item.frontchannel_logout_uri }}" spellcheck="false" placeholder="https://app.example.com/frontchannel-logout">
+        <div class="hint">Optional. For apps that cannot receive the back-channel request: when someone signs out here, this page is loaded in a hidden frame in their browser, so the app can end its own session.</div>
+        {{ m.error(errors, 'frontchannel_logout_uri') }}
+        <label class="option"><input type="checkbox" name="frontchannel_logout_session_required" value="1" {{ item.frontchannel_logout_session_required ? 'checked' }}><div><b>Add the issuer and session</b><span>Adds <span class="mono">iss</span> and <span class="mono">sid</span> to the URL, so the app knows which of its sessions to end.</span></div></label>
+      </div>
       <div class="field{{ errors.post_logout_redirect_uris is defined ? ' has-error' }}">
         <label for="post_logout_redirect_uris">Post-logout redirect URIs</label>
         <textarea id="post_logout_redirect_uris" name="post_logout_redirect_uris" spellcheck="false">{{ item.post_logout_redirect_uris_text }}</textarea>

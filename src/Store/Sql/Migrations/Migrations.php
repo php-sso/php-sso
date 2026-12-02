@@ -22,6 +22,7 @@ final class Migrations
             new CreateUserIpRules(),
             new AddAccountTypes(),
             new AddResourceAddress(),
+            new AddClientFrontchannelLogout(),
         ];
     }
 }

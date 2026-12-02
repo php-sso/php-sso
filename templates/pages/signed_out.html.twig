@@ -1,10 +1,13 @@
 {% extends 'layout.html.twig' %}
 {% block title %}Signed out{% endblock %}
 {% block page_name %}signed-out{% endblock %}
+{% block head %}{% if frames is defined and frames and continue_url %}<meta http-equiv="refresh" content="{{ continue_seconds }};url={{ continue_url }}">{% endif %}{% endblock %}
 {% block content %}
 <section class="card narrow">
   <h1>You're signed out</h1>
   <p class="muted">Apps you signed in to may keep their own session until it ends.</p>
-  <p><a class="btn" href="/login">Sign in again</a></p>
+  {% if frames is defined and frames and continue_url %}<p class="muted">Taking you back to the app. <a href="{{ continue_url }}">Continue now</a></p>{% else %}<p><a class="btn" href="/login">Sign in again</a></p>{% endif %}
+  {% if frames is defined %}{% for frame in frames %}<iframe src="{{ frame }}" title="Signing out of an app" hidden width="0" height="0" tabindex="-1" referrerpolicy="no-referrer"></iframe>
+  {% endfor %}{% endif %}
 </section>
 {% endblock %}

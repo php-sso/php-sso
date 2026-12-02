@@ -111,12 +111,13 @@ final class SqlClients implements \PhpSso\Store\Clients
     /** @param array{client_id: string, name: string, secret_hash: ?string, confidential: bool, redirect_uris: string[], grants: string[], backchannel_logout_uri?: ?string, post_logout_redirect_uris?: string[], scopes?: ?string[], restricted?: bool} $c */
     public function insert(array $c): void
     {
-        $this->pdo->prepare('INSERT INTO clients (client_id, name, secret_hash, confidential, redirect_uris, grants, backchannel_logout_uri, post_logout_redirect_uris, restricted, scopes)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([
+        $this->pdo->prepare('INSERT INTO clients (client_id, name, secret_hash, confidential, redirect_uris, grants, backchannel_logout_uri, post_logout_redirect_uris, restricted, scopes, frontchannel_logout_uri, frontchannel_logout_session_required)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([
             $c['client_id'], $c['name'], $c['secret_hash'], (int) $c['confidential'],
             json_encode($c['redirect_uris']), json_encode($c['grants']),
             $c['backchannel_logout_uri'] ?? null, json_encode($c['post_logout_redirect_uris'] ?? []), (int) ($c['restricted'] ?? false),
             isset($c['scopes']) ? json_encode($c['scopes']) : null,
+            $c['frontchannel_logout_uri'] ?? null, (int) ($c['frontchannel_logout_session_required'] ?? false),
         ]);
     }
 
@@ -132,18 +133,19 @@ final class SqlClients implements \PhpSso\Store\Clients
         if ($existing['registration'] === null) {
             throw new \LogicException('Client ' . $c['client_id'] . ' was not registered through the registration endpoint, so that endpoint cannot replace it.');
         }
-        $this->pdo->prepare('UPDATE clients SET name = ?, secret_hash = ?, confidential = ?, redirect_uris = ?, grants = ?, backchannel_logout_uri = ?, post_logout_redirect_uris = ?, scopes = ?, registration = ? WHERE client_id = ?')
+        $this->pdo->prepare('UPDATE clients SET name = ?, secret_hash = ?, confidential = ?, redirect_uris = ?, grants = ?, backchannel_logout_uri = ?, post_logout_redirect_uris = ?, scopes = ?, registration = ?, frontchannel_logout_uri = ?, frontchannel_logout_session_required = ? WHERE client_id = ?')
             ->execute([
                 $c['name'], $c['secret_hash'], (int) $c['confidential'], json_encode($c['redirect_uris']), json_encode($c['grants']),
-                $c['backchannel_logout_uri'], json_encode($c['post_logout_redirect_uris']), json_encode($c['scopes']), json_encode($c['registration']), $c['client_id'],
+                $c['backchannel_logout_uri'], json_encode($c['post_logout_redirect_uris']), json_encode($c['scopes']), json_encode($c['registration']),
+                $c['frontchannel_logout_uri'] ?? null, (int) ($c['frontchannel_logout_session_required'] ?? false), $c['client_id'],
             ]);
     }
 
     /** @param string[] $redirectUris @param string[] $grants @param string[] $postLogoutUris @param string[] $scopes */
-    public function update(string $clientId, string $name, array $redirectUris, array $grants, ?string $backchannelLogoutUri, array $postLogoutUris, array $scopes): void
+    public function update(string $clientId, string $name, array $redirectUris, array $grants, ?string $backchannelLogoutUri, array $postLogoutUris, array $scopes, ?string $frontchannelLogoutUri, bool $frontchannelSessionRequired): void
     {
-        $this->pdo->prepare('UPDATE clients SET name = ?, redirect_uris = ?, grants = ?, backchannel_logout_uri = ?, post_logout_redirect_uris = ?, scopes = ? WHERE client_id = ?')
-            ->execute([$name, json_encode($redirectUris), json_encode($grants), $backchannelLogoutUri, json_encode($postLogoutUris), json_encode($scopes), $clientId]);
+        $this->pdo->prepare('UPDATE clients SET name = ?, redirect_uris = ?, grants = ?, backchannel_logout_uri = ?, post_logout_redirect_uris = ?, scopes = ?, frontchannel_logout_uri = ?, frontchannel_logout_session_required = ? WHERE client_id = ?')
+            ->execute([$name, json_encode($redirectUris), json_encode($grants), $backchannelLogoutUri, json_encode($postLogoutUris), json_encode($scopes), $frontchannelLogoutUri, (int) $frontchannelSessionRequired, $clientId]);
     }
 
     /**
@@ -295,6 +297,7 @@ final class SqlClients implements \PhpSso\Store\Clients
     {
         $row['confidential'] = (bool) $row['confidential'];
         $row['restricted'] = (bool) $row['restricted'];
+        $row['frontchannel_logout_session_required'] = (bool) ($row['frontchannel_logout_session_required'] ?? false);
         $row['redirect_uris'] = json_decode($row['redirect_uris'], true);
         $row['grants'] = json_decode($row['grants'], true);
         $row['scopes'] = $row['scopes'] === null ? null : json_decode($row['scopes'], true);

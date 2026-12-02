@@ -105,7 +105,7 @@ Every page receives:
 | `device` | `step` (`enter`, `confirm` or `done`), `error`, `user_code`, `client_name`, `scopes`, `approved` |
 | `logout` | none |
 | `logout_confirm` | `client_name` (or null), `fields` (hidden values to send back: name => value) |
-| `signed_out` | none |
+| `signed_out` | `frames` (URLs of apps to sign out through their front-channel logout URL: render each as a hidden `<iframe src="..." hidden>`), `continue_url` (where to send the person afterwards, `<meta http-equiv="refresh">`) and `continue_seconds`; all three are only set when `frames` is not empty |
 | `error` | `title`, `message`, and `code` (the OAuth error, such as `invalid_request`) only for sign-in requests an app got wrong, such as an unregistered redirect URI. Test it with `code is defined`, because the other error pages do not have it |
 | `account` | `flash` (`type`, `message`, or null), `values` (`name`, `email`), `errors` (see below), `groups` (names), `sessions`, `current_sid`, `mfa` (`enrolled`, `codes_left`, `required`), `social` (`linked`: `provider`, `label`, `email`, `created_at`, `last_login_at`; `available`: `key`, `label`; `can_unlink`) |
 

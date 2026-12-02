@@ -53,6 +53,8 @@ final readonly class StoredRegistrations implements ClientRegistrations
                 softwareVersion: $metadata['software_version'] ?? null,
                 backchannelLogoutUri: $row['backchannel_logout_uri'],
                 postLogoutRedirectUris: array_values($row['post_logout_redirect_uris']),
+                frontchannelLogoutUri: $row['frontchannel_logout_uri'] ?? null,
+                frontchannelLogoutSessionRequired: (bool) ($row['frontchannel_logout_session_required'] ?? false),
             ),
             $row['secret_hash'],
             (string) ($extra['token_hash'] ?? ''),
@@ -73,6 +75,8 @@ final readonly class StoredRegistrations implements ClientRegistrations
             'grants' => array_map(static fn (GrantType $g): string => $g->value, $metadata->grantTypes),
             'backchannel_logout_uri' => $metadata->backchannelLogoutUri,
             'post_logout_redirect_uris' => $metadata->postLogoutRedirectUris,
+            'frontchannel_logout_uri' => $metadata->frontchannelLogoutUri,
+            'frontchannel_logout_session_required' => $metadata->frontchannelLogoutSessionRequired,
             'scopes' => $metadata->scopes,
             'registration' => [
                 'token_hash' => $registration->registrationTokenHash,

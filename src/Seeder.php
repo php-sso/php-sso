@@ -75,6 +75,8 @@ final class Seeder
                 'grants' => $c['grants'],
                 'backchannel_logout_uri' => $c['backchannel_logout_uri'] ?? null,
                 'post_logout_redirect_uris' => $c['post_logout_redirect_uris'] ?? [],
+                'frontchannel_logout_uri' => $c['frontchannel_logout_uri'] ?? null,
+                'frontchannel_logout_session_required' => $c['frontchannel_logout_session_required'] ?? false,
             ]);
         }
 

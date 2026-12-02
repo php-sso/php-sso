@@ -22,7 +22,7 @@ take it apart.
 
 ## What is not supported
 
-- No consent screen (first-party apps only; `prompt=consent` is refused), no front-channel logout.
+- No consent screen (first-party apps only; `prompt=consent` is refused).
 - The development setup (`docker compose`, see [Development]({{< relref "development.md" >}})) has demo passwords, PHP's built-in
   web server and HTTP. It is for working on php-sso. Run the Docker image instead.
 

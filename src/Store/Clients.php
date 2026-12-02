@@ -39,19 +39,19 @@ interface Clients
 
     public function count(): int;
 
-    /** @param array{client_id: string, name: string, secret_hash: ?string, confidential: bool, redirect_uris: string[], grants: string[], backchannel_logout_uri?: ?string, post_logout_redirect_uris?: string[], scopes?: ?string[], restricted?: bool} $c */
+    /** @param array{client_id: string, name: string, secret_hash: ?string, confidential: bool, redirect_uris: string[], grants: string[], backchannel_logout_uri?: ?string, post_logout_redirect_uris?: string[], scopes?: ?string[], restricted?: bool, frontchannel_logout_uri?: ?string, frontchannel_logout_session_required?: bool} $c */
     public function insert(array $c): void;
 
     /**
      * Stores a client that registered itself (RFC 7591): inserts it, or replaces all of it. Whether the client is open to
      * everyone or restricted is not touched. Never replaces a client an administrator made.
      *
-     * @param array{client_id: string, name: string, secret_hash: ?string, confidential: bool, redirect_uris: string[], grants: string[], backchannel_logout_uri: ?string, post_logout_redirect_uris: string[], scopes: string[], registration: array<string, mixed>} $c
+     * @param array{client_id: string, name: string, secret_hash: ?string, confidential: bool, redirect_uris: string[], grants: string[], backchannel_logout_uri: ?string, post_logout_redirect_uris: string[], scopes: string[], registration: array<string, mixed>, frontchannel_logout_uri?: ?string, frontchannel_logout_session_required?: bool} $c
      */
     public function saveRegistered(array $c): void;
 
     /** @param string[] $redirectUris @param string[] $grants @param string[] $postLogoutUris @param string[] $scopes */
-    public function update(string $clientId, string $name, array $redirectUris, array $grants, ?string $backchannelLogoutUri, array $postLogoutUris, array $scopes): void;
+    public function update(string $clientId, string $name, array $redirectUris, array $grants, ?string $backchannelLogoutUri, array $postLogoutUris, array $scopes, ?string $frontchannelLogoutUri, bool $frontchannelSessionRequired): void;
 
     /**
      * Changes a client's ID and type. Everything that points at the ID moves with it. The ID is not cascaded

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace PhpSso\OAuth;
 
 use PhpSso\OAuthServer\Client\Client;
+use PhpSso\OAuthServer\Client\SupportsFrontchannelLogout;
 use PhpSso\OAuthServer\Client\SupportsLogout;
 use PhpSso\OAuthServer\Grant\GrantType;
 use PhpSso\Store\ScopeName;
 
 /** A client from the database, as the OAuth server sees it. */
-final readonly class SsoClient implements Client, SupportsLogout
+final readonly class SsoClient implements Client, SupportsLogout, SupportsFrontchannelLogout
 {
     /**
      * @param list<string> $redirectUris
@@ -29,6 +30,8 @@ final readonly class SsoClient implements Client, SupportsLogout
         private ?string $backchannelLogoutUri,
         private array $postLogoutRedirectUris,
         private bool $mayRegister = false,
+        private ?string $frontchannelLogoutUri = null,
+        private bool $frontchannelLogoutSessionRequired = false,
     ) {
     }
 
@@ -43,7 +46,7 @@ final readonly class SsoClient implements Client, SupportsLogout
         return new self(
             $row['client_id'], $row['name'], array_values($row['redirect_uris']), $row['confidential'], array_values($row['grants']), $row['secret_hash'],
             $row['scopes'] === null ? $scopesWhenUnlisted : array_values($row['scopes']), $row['backchannel_logout_uri'], array_values($row['post_logout_redirect_uris']),
-            ($row['registrar'] ?? null) !== null,
+            ($row['registrar'] ?? null) !== null, $row['frontchannel_logout_uri'] ?? null, (bool) ($row['frontchannel_logout_session_required'] ?? false),
         );
     }
 
@@ -78,6 +81,16 @@ final readonly class SsoClient implements Client, SupportsLogout
         }
 
         return $this->scopes === null || in_array($scope, $this->scopes, true);
+    }
+
+    public function frontchannelLogoutUri(): ?string
+    {
+        return $this->frontchannelLogoutUri;
+    }
+
+    public function frontchannelLogoutSessionRequired(): bool
+    {
+        return $this->frontchannelLogoutSessionRequired;
     }
 
     public function backchannelLogoutUri(): ?string

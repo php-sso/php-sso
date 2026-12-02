@@ -191,7 +191,7 @@ $oauth = new AuthorizationServer(
     refreshTokens: $refreshTokens,
     devices: $storage->deviceRequests(),
     revokedAccessTokens: $storage->revokedAccessTokens(),
-    logout: new LogoutSupport($sessionLinks, $sessionLinks, new LogoutScreens($pages, $users), new RetryingLogoutClient(new StreamHttpClient(), $logoutRetrier), new RequestFactory()),
+    logout: new LogoutSupport($sessionLinks, $sessionLinks, new LogoutScreens($pages, $users, $config['csp']), new RetryingLogoutClient(new StreamHttpClient(), $logoutRetrier), new RequestFactory()),
     responseFactory: new ResponseFactory(),
     streamFactory: new StreamFactory(),
     claimNames: ['sub', 'iss', 'aud', 'exp', 'iat', 'nonce', 'auth_time', 'amr', 'name', 'email', 'email_verified', 'groups', 'roles'],

@@ -857,7 +857,7 @@ final class AdminController
     private function clientNew(): ResponseInterface
     {
         return $this->clientForm(null, [
-            'client_id' => '', 'name' => '', 'confidential' => true, 'redirect_uris_text' => '', 'grants' => self::DEFAULT_GRANTS, 'scopes' => $this->scopes->builtinNames(), 'restricted' => false, 'backchannel_logout_uri' => null, 'post_logout_redirect_uris_text' => '',
+            'client_id' => '', 'name' => '', 'confidential' => true, 'redirect_uris_text' => '', 'grants' => self::DEFAULT_GRANTS, 'scopes' => $this->scopes->builtinNames(), 'restricted' => false, 'backchannel_logout_uri' => null, 'post_logout_redirect_uris_text' => '', 'frontchannel_logout_uri' => null, 'frontchannel_logout_session_required' => false,
         ]);
     }
 
@@ -960,6 +960,8 @@ final class AdminController
             'grants' => $input['grants'],
             'backchannel_logout_uri' => $input['backchannel_logout_uri'],
             'post_logout_redirect_uris' => $input['post_logout_redirect_uris'],
+            'frontchannel_logout_uri' => $input['frontchannel_logout_uri'],
+            'frontchannel_logout_session_required' => $input['frontchannel_logout_session_required'],
             'restricted' => $input['restricted'],
             'scopes' => $input['scopes'],
         ]);
@@ -990,7 +992,7 @@ final class AdminController
             return $this->clientForm($client, $input, $errors);
         }
 
-        $this->clients->update($clientId, $input['name'], $input['redirect_uris'], $input['grants'], $input['backchannel_logout_uri'], $input['post_logout_redirect_uris'], $input['scopes']);
+        $this->clients->update($clientId, $input['name'], $input['redirect_uris'], $input['grants'], $input['backchannel_logout_uri'], $input['post_logout_redirect_uris'], $input['scopes'], $input['frontchannel_logout_uri'], $input['frontchannel_logout_session_required']);
         $this->clients->setResources($clientId, $input['resources']);
         $this->clients->setResourceAddress($clientId, $input['resource_address']);
 
@@ -1194,6 +1196,7 @@ final class AdminController
         $logoutText = (string) ($body['post_logout_redirect_uris'] ?? '');
         $logoutUris = array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/', $logoutText) ?: []))));
         $backchannel = $this->text($body, 'backchannel_logout_uri');
+        $frontchannel = $this->text($body, 'frontchannel_logout_uri');
         [$resources, $resourceError] = $this->resourceList((string) ($body['resources'] ?? ''));
         $address = $this->text($body, 'resource_address');
         $input = [
@@ -1206,6 +1209,8 @@ final class AdminController
             'post_logout_redirect_uris' => $logoutUris,
             'post_logout_redirect_uris_text' => $logoutText,
             'backchannel_logout_uri' => $backchannel === '' ? null : $backchannel,
+            'frontchannel_logout_uri' => $frontchannel === '' ? null : $frontchannel,
+            'frontchannel_logout_session_required' => ($body['frontchannel_logout_session_required'] ?? '') === '1',
             'grants' => $existing === null ? self::DEFAULT_GRANTS : array_values(array_intersect(self::GRANTS, (array) ($body['grants'] ?? []))),
             'scopes' => $existing === null ? $this->scopes->builtinNames() : array_values(array_intersect($this->scopes->names(), (array) ($body['scopes'] ?? []))),
         ];
@@ -1239,6 +1244,9 @@ final class AdminController
         }
         if ($input['backchannel_logout_uri'] !== null && !$this->isHttpUrl($input['backchannel_logout_uri'])) {
             $errors['backchannel_logout_uri'] = 'Enter a valid http(s) URL.';
+        }
+        if ($input['frontchannel_logout_uri'] !== null && !$this->isHttpUrl($input['frontchannel_logout_uri'])) {
+            $errors['frontchannel_logout_uri'] = 'Enter a valid http(s) URL without fragment.';
         }
         if ($input['grants'] === []) {
             $errors['grants'] = 'Enable at least one grant, otherwise the client can do nothing.';

@@ -25,6 +25,7 @@ final class SaveTest extends TestCase
                 redirectUris: ['http://127.0.0.1:8123/cb'], responseTypes: ['code'], grantTypes: [GrantType::AuthorizationCode, GrantType::RefreshToken],
                 tokenEndpointAuthMethod: 'none', scopes: ['openid', 'profile'], clientName: $name, clientUri: 'https://app.example',
                 contacts: ['ops@app.example'], softwareId: 'sw-1', backchannelLogoutUri: 'https://app.example/logout', postLogoutRedirectUris: ['https://app.example/bye'],
+                frontchannelLogoutUri: 'https://app.example/frontchannel', frontchannelLogoutSessionRequired: true,
             ),
             null,
             hash('sha256', 'registration-token'),
