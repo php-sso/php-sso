@@ -23,7 +23,7 @@ final class EvaluateTest extends TestCase
     {
         $this->data = new TestData();
         $this->rules = new SqlIpRules($this->data->db);
-        $this->tester = new AccessTester(new IpPolicy($this->rules), $this->data->clients, $this->data->users);
+        $this->tester = new AccessTester(new IpPolicy($this->rules), $this->data->clients, $this->data->users, $this->data->roles);
     }
 
     public function testItSkipsClientChecksWhenNoClientIsChosen(): void
@@ -35,7 +35,7 @@ final class EvaluateTest extends TestCase
 
         // Assert
         $this->assertTrue($result['allowed']);
-        $this->assertSame(['pass', 'skipped', 'skipped', 'skipped'], array_column($result['steps'], 'status'));
+        $this->assertSame(['pass', 'skipped', 'skipped', 'skipped', 'skipped'], array_column($result['steps'], 'status'));
     }
 
     public function testAGeneralDenyRuleBlocksEverything(): void
@@ -50,7 +50,7 @@ final class EvaluateTest extends TestCase
 
         // Assert
         $this->assertFalse($result['allowed']);
-        $this->assertSame(['fail', 'pass', 'pass', 'pass'], array_column($result['steps'], 'status'));
+        $this->assertSame(['fail', 'pass', 'pass', 'pass', 'pass'], array_column($result['steps'], 'status'));
     }
 
     public function testAClientRuleBlocksOnlyThatClient(): void
@@ -96,7 +96,7 @@ final class EvaluateTest extends TestCase
 
         // Assert
         $this->assertTrue($result['allowed']);
-        $this->assertSame(['skipped', 'pass', 'pass', 'pass'], array_column($result['steps'], 'status'));
+        $this->assertSame(['skipped', 'pass', 'pass', 'pass', 'pass'], array_column($result['steps'], 'status'));
     }
 
     public function testAPersonsOwnRuleBlocksOnlyThatPerson(): void
@@ -114,5 +114,36 @@ final class EvaluateTest extends TestCase
         // Assert
         $this->assertSame([false, true], [$blocked['allowed'], $allowed['allowed']]);
         $this->assertSame('fail', $blocked['steps'][3]['status']);
+    }
+
+    public function testTheRolesStepListsTheRolesThePersonGetsInTheClient(): void
+    {
+        // Arrange
+        $this->data->client('app');
+        $sub = $this->data->user('alice');
+        $roleId = $this->data->roles->create('editor', '');
+        $this->data->roles->assignUser($roleId, $sub);
+
+        // Act
+        $result = $this->tester->evaluate('8.8.8.8', 'app', $sub);
+
+        // Assert
+        $step = $result['steps'][4];
+        $this->assertSame('pass', $step['status']);
+        $this->assertStringContainsString('editor', $step['detail']);
+    }
+
+    public function testTheRolesStepNeverBlocksAccess(): void
+    {
+        // Arrange
+        $this->data->client('app');
+        $sub = $this->data->user('alice');
+
+        // Act
+        $result = $this->tester->evaluate('8.8.8.8', 'app', $sub);
+
+        // Assert
+        $this->assertTrue($result['allowed']);
+        $this->assertStringContainsString('no roles', $result['steps'][4]['detail']);
     }
 }

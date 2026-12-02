@@ -6,6 +6,7 @@ namespace PhpSso;
 
 use PhpSso\Net\Cidr;
 use PhpSso\Store\Clients;
+use PhpSso\Store\Roles;
 use PhpSso\Store\Users;
 
 /**
@@ -15,7 +16,7 @@ use PhpSso\Store\Users;
  */
 final class AccessTester
 {
-    public function __construct(private IpPolicy $ipPolicy, private Clients $clients, private Users $users)
+    public function __construct(private IpPolicy $ipPolicy, private Clients $clients, private Users $users, private Roles $roles)
     {
     }
 
@@ -48,6 +49,12 @@ final class AccessTester
             ? $this->skipped('IP rules of the person', 'No person chosen.')
             : $this->step("IP rules of {$user['name']}", $this->ipPolicy->explainUser($ip, $user['sub']));
 
+        if ($client === null || $user === null) {
+            $steps[] = $this->skipped('Roles', $client === null ? 'No client chosen.' : 'No person chosen.');
+        } else {
+            $steps[] = $this->rolesStep($client, $user);
+        }
+
         $failed = array_filter($steps, static fn (array $s): bool => $s['status'] === 'fail');
 
         return ['allowed' => $failed === [], 'steps' => $steps];
@@ -57,6 +64,23 @@ final class AccessTester
     public static function validIp(string $ip): bool
     {
         return Cidr::normalize($ip) !== null && !str_contains($ip, '/');
+    }
+
+    /**
+     * Roles never block anyone: the app decides what a role allows. The step shows what the person would receive in
+     * the `roles` claim, so it always passes.
+     *
+     * @param array{client_id: string, name: string} $client
+     * @param array{sub: string, name: string} $user
+     */
+    private function rolesStep(array $client, array $user): array
+    {
+        $roles = $this->roles->effectiveFor($user['sub'], $client['client_id']);
+        $detail = $roles === []
+            ? "{$user['name']} has no roles in {$client['name']}."
+            : "{$user['name']} has these roles in {$client['name']}: " . implode(', ', $roles) . '.';
+
+        return ['title' => "Roles in {$client['name']}", 'status' => 'pass', 'detail' => $detail];
     }
 
     /** @param array{allowed: bool, reason: string} $result */
