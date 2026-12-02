@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "20914252dcb00835d4fe715354ef5be3",
+    "content-hash": "af6a2f3607c4fe13a2c51093bda05983",
     "packages": [
         {
             "name": "laminas/laminas-diactoros",
@@ -348,16 +348,16 @@
         },
         {
             "name": "php-sso/oauth-server",
-            "version": "v1.2.0",
+            "version": "v1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-sso/oauth-server.git",
-                "reference": "9be0195b10ef2b0bb177f2d2f89a38aed6f7551b"
+                "reference": "cf59b518cda3d7c2c64355c673d6381e7c5db215"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-sso/oauth-server/zipball/9be0195b10ef2b0bb177f2d2f89a38aed6f7551b",
-                "reference": "9be0195b10ef2b0bb177f2d2f89a38aed6f7551b",
+                "url": "https://api.github.com/repos/php-sso/oauth-server/zipball/cf59b518cda3d7c2c64355c673d6381e7c5db215",
+                "reference": "cf59b518cda3d7c2c64355c673d6381e7c5db215",
                 "shasum": ""
             },
             "require": {
@@ -405,7 +405,7 @@
                 "issues": "https://github.com/php-sso/oauth-server/issues",
                 "source": "https://github.com/php-sso/oauth-server"
             },
-            "time": "2026-11-24T16:04:21+00:00"
+            "time": "2026-12-02T21:25:01+00:00"
         },
         {
             "name": "php-sso/saml",
