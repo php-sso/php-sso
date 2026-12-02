@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## 0.5.0 - 2026-12-02
+
+### Added
+
+- **Front-channel logout** (OpenID Connect Front-Channel Logout 1.0). A client can have a *Front-channel logout URL* on its Settings tab (with an option to add `iss` and `sid`), and apps that register themselves can send `frontchannel_logout_uri`. When someone signs out through `/end-session`, the signed-out page loads those URLs in hidden frames, then continues to the post-logout redirect URI. Discovery advertises `frontchannel_logout_supported`. Themes that override the `signed_out` page must render `frames` and the `continue_url` refresh, see [Signing out](docs/content/signing-out.md). Needs `php-sso/oauth-server` 1.3. Migration 0012 adds `clients.frontchannel_logout_uri` and `clients.frontchannel_logout_session_required`.
+- **A client's own address.** Under **APIs** on a client's Settings tab you can record the address of the API it serves; each address belongs to one client. Nothing uses it yet: it will decide which roles go into the tokens of agents and service accounts. Migration 0011 adds `clients.resource_address`.
+- **Account types** (first step towards accounts for AI agents and services). A user is a person, an agent or a service. Agents and services have no password and no administrator rights, cannot get a browser session, cannot be impersonated or sent a password reset, and is never matched by email address (password reset, social and SAML sign-in, SCIM). Nothing creates agents or services yet. Migration 0010 adds `users.type` and `users.created_by_client`, and the unique email index of the email sign-in modes now leaves out empty addresses.
+
 ## 0.4.1 - 2026-11-24
 
 ### Fixed
@@ -17,14 +25,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Changed
 
 - The "Two-step verification is on" box with the reset button moved from a user's Details tab to the Danger tab.
-
-## Unreleased
-
-### Added
-
-- **Front-channel logout** (OpenID Connect Front-Channel Logout 1.0). A client can have a *Front-channel logout URL* on its Settings tab (with an option to add `iss` and `sid`), and apps that register themselves can send `frontchannel_logout_uri`. When someone signs out through `/end-session`, the signed-out page loads those URLs in hidden frames, then continues to the post-logout redirect URI. Discovery advertises `frontchannel_logout_supported`. Themes that override the `signed_out` page must render `frames` and the `continue_url` refresh, see [Signing out](docs/content/signing-out.md). Needs `php-sso/oauth-server` 1.3. Migration 0012 adds `clients.frontchannel_logout_uri` and `clients.frontchannel_logout_session_required`.
-- **A client's own address.** Under **APIs** on a client's Settings tab you can record the address of the API it serves; each address belongs to one client. Nothing uses it yet: it will decide which roles go into the tokens of agents and service accounts. Migration 0011 adds `clients.resource_address`.
-- **Account types** (first step towards accounts for AI agents and services). A user is a person, an agent or a service. Agents and services have no password and no administrator rights, cannot get a browser session, cannot be impersonated or sent a password reset, and is never matched by email address (password reset, social and SAML sign-in, SCIM). Nothing creates agents or services yet. Migration 0010 adds `users.type` and `users.created_by_client`, and the unique email index of the email sign-in modes now leaves out empty addresses.
 
 ## 0.3.0 - 2026-11-24
 
