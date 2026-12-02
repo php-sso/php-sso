@@ -7,14 +7,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Admin{% endblock %} - SSO admin</title>
-  <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <title>{% block title %}Admin{% endblock %} - php-sso admin</title>
+  <link rel="icon" href="{{ asset('brand/favicon.ico') }}" sizes="48x48">
+  <link rel="icon" href="{{ asset('brand/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ asset('brand/apple-touch-icon.png') }}">
+  <meta name="theme-color" content="#3a3fc4">
   <link rel="stylesheet" href="{{ asset('admin.css') }}">
 </head>
 <body data-section="{% block section %}{% endblock %}">
 <div class="app">
   <aside class="rail">
-    <a class="brand" href="/admin" data-tip="SSO admin" aria-label="SSO admin: dashboard">{{ i.icon('key') }}</a>
+    <a class="brand" href="/admin" data-tip="php-sso admin" aria-label="php-sso admin: dashboard"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#ffffff" stroke-width="7"><circle cx="32" cy="22" r="10"/><path d="M32 32V57M32 49h11"/></g><circle cx="32" cy="22" r="3" fill="#ffb020"/></svg></a>
     <nav aria-label="Sections">
       <a href="/admin" data-tip="Dashboard" aria-label="Dashboard" {{ section == 'dashboard' ? 'aria-current=page' : '' }}>{{ i.icon('overview') }}</a>
       <a href="/admin/clients" data-tip="Clients ({{ counts.clients }})" aria-label="Clients, {{ counts.clients }}" {{ section == 'clients' ? 'aria-current=page' : '' }}>{{ i.icon('clients') }}</a>
