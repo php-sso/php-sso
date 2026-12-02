@@ -198,6 +198,20 @@ final class SqlClients implements \PhpSso\Store\Clients
             ->execute([$resources === [] ? null : json_encode(array_values($resources)), $clientId]);
     }
 
+    public function setResourceAddress(string $clientId, ?string $address): void
+    {
+        $this->pdo->prepare('UPDATE clients SET resource_address = ? WHERE client_id = ?')->execute([$address, $clientId]);
+    }
+
+    public function findByResourceAddress(string $address): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM clients WHERE resource_address = ?');
+        $stmt->execute([$address]);
+        $row = $stmt->fetch();
+
+        return $row ? $this->decode($row) : null;
+    }
+
     public function anyRegistrar(): bool
     {
         return (int) $this->pdo->query('SELECT COUNT(*) FROM clients WHERE registrar IS NOT NULL')->fetchColumn() > 0;

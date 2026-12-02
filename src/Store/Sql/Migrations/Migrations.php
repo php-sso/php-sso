@@ -21,6 +21,7 @@ final class Migrations
             new AddResourceIndicators(),
             new CreateUserIpRules(),
             new AddAccountTypes(),
+            new AddResourceAddress(),
         ];
     }
 }

@@ -992,6 +992,7 @@ final class AdminController
 
         $this->clients->update($clientId, $input['name'], $input['redirect_uris'], $input['grants'], $input['backchannel_logout_uri'], $input['post_logout_redirect_uris'], $input['scopes']);
         $this->clients->setResources($clientId, $input['resources']);
+        $this->clients->setResourceAddress($clientId, $input['resource_address']);
 
         // A client that becomes confidential needs a secret; it is shown once, like when it is created.
         $secret = $input['confidential'] && !$client['confidential'] ? bin2hex(random_bytes(24)) : null;
@@ -1194,8 +1195,10 @@ final class AdminController
         $logoutUris = array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/', $logoutText) ?: []))));
         $backchannel = $this->text($body, 'backchannel_logout_uri');
         [$resources, $resourceError] = $this->resourceList((string) ($body['resources'] ?? ''));
+        $address = $this->text($body, 'resource_address');
         $input = [
             'name' => $this->text($body, 'name'),
+            'resource_address' => $address === '' ? null : $address,
             'resources' => $resources,
             'resources_text' => (string) ($body['resources'] ?? ''),
             'redirect_uris' => $uris,
@@ -1231,6 +1234,9 @@ final class AdminController
         if ($resourceError !== null && $existing !== null) {
             $errors['resources'] = $resourceError;
         }
+        if ($existing !== null && $input['resource_address'] !== null && ($addressError = $this->resourceAddressError($input['resource_address'], $existing['client_id'])) !== null) {
+            $errors['resource_address'] = $addressError;
+        }
         if ($input['backchannel_logout_uri'] !== null && !$this->isHttpUrl($input['backchannel_logout_uri'])) {
             $errors['backchannel_logout_uri'] = 'Enter a valid http(s) URL.';
         }
@@ -1262,6 +1268,21 @@ final class AdminController
         }
 
         return [$list, null];
+    }
+
+    /** Why this cannot be the address of the client's own API, or null. */
+    private function resourceAddressError(string $address, string $clientId): ?string
+    {
+        [$list, $error] = $this->resourceList($address);
+        if ($error !== null || $list !== [$address]) {
+            return 'Enter one absolute URI without a fragment.';
+        }
+        if (mb_strlen($address) > 512) {
+            return 'Use at most 512 characters.';
+        }
+        $owner = $this->clients->findByResourceAddress($address);
+
+        return $owner !== null && $owner['client_id'] !== $clientId ? "That address already belongs to the client {$owner['name']}." : null;
     }
 
     private function isHttpUrl(string $uri): bool

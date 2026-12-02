@@ -22,6 +22,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- **A client's own address.** Under **APIs** on a client's Settings tab you can record the address of the API it serves; each address belongs to one client. Nothing uses it yet: it will decide which roles go into the tokens of agents and service accounts. Migration 0011 adds `clients.resource_address`.
 - **Account types** (first step towards accounts for AI agents and services). A user is a person, an agent or a service. Agents and services have no password and no administrator rights, cannot get a browser session, cannot be impersonated or sent a password reset, and is never matched by email address (password reset, social and SAML sign-in, SCIM). Nothing creates agents or services yet. Migration 0010 adds `users.type` and `users.created_by_client`, and the unique email index of the email sign-in modes now leaves out empty addresses.
 
 ## 0.3.0 - 2026-11-24

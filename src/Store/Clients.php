@@ -7,7 +7,8 @@ namespace PhpSso\Store;
 /**
  * OAuth clients. Rows are returned with `redirect_uris` and `grants` as arrays,
  * `confidential` as bool and `registration` as an array (null for a client an administrator made) and `registrar` as an array with
- * the `scopes` and `resources` its apps may get (null for a client that may not register apps), and `resources` as a list.
+ * the `scopes` and `resources` its apps may get (null for a client that may not register apps), and `resources` as a list,
+ * and `resource_address` as a string (null for a client with no API of its own).
  */
 interface Clients
 {
@@ -79,6 +80,20 @@ interface Clients
      * @param list<string> $resources
      */
     public function setResources(string $clientId, array $resources): void;
+
+    /**
+     * Records the address of the API the client serves; null takes it away.
+     *
+     * @throws DuplicateValue when another client has that address
+     */
+    public function setResourceAddress(string $clientId, ?string $address): void;
+
+    /**
+     * The client that serves the API at this address (exactly as written), or null when none does.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findByResourceAddress(string $address): ?array;
 
     /** Whether any client may register apps. */
     public function anyRegistrar(): bool;

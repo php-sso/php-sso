@@ -133,8 +133,14 @@
   </div>
 
   <div class="section">
-    <header><h2>APIs</h2><p>The resources (RFC 8707) this client may get access tokens for.</p></header>
+    <header><h2>APIs</h2><p>The API this client serves, and the resources (RFC 8707) it may get access tokens for.</p></header>
     <div class="fields">
+      <div class="field{{ errors.resource_address is defined ? ' has-error' }}">
+        <label for="resource_address">This client's own address</label>
+        <input id="resource_address" name="resource_address" value="{{ item.resource_address }}" spellcheck="false" placeholder="https://api.example.com/">
+        <div class="hint">Optional. The address of the API this client serves, exactly as others send it as <span class="mono">resource</span>. Each address belongs to one client.</div>
+        {{ m.error(errors, 'resource_address') }}
+      </div>
       <div class="field{{ errors.resources is defined ? ' has-error' }}">
         <label for="resources">Allowed resources</label>
         <textarea id="resources" name="resources" spellcheck="false" placeholder="https://api.example.com/">{{ item.resources_text }}</textarea>
