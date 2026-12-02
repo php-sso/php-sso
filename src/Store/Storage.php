@@ -60,6 +60,8 @@ interface Storage
 
     public function deviceFailures(): DeviceFailures;
 
+    public function deviceAuthorizationLog(): DeviceAuthorizationLog;
+
     public function maintenance(): Maintenance;
 
     public function authorizationCodes(): AuthorizationCodeStore;

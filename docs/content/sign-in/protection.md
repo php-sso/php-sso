@@ -14,6 +14,10 @@ from one address for any client, within 15 minutes, and that address gets `429` 
 app out by naming its client id. Set in `config/config.php` (`client_auth_throttle`); behind a reverse proxy,
 set `SSO_TRUSTED_PROXIES` or every request looks like it comes from the proxy.
 
+**Device codes** have their own limit, because a device app is usually a public client with no secret to get wrong: one address may ask for 20 device codes at
+`/device_authorization` in 10 minutes, then gets `429` with `Retry-After` (every request counts, so nobody can fill the database with pending codes). Many devices behind one address share
+that, so raise `per_ip` for them in `config/config.php` (`device_authorization_throttle`). The approval page at `/device` limits wrong codes per signed-in person: 10 in 10 minutes.
+
 Administrators manage it at **/admin/security**, which has tabs for Activity, Limits, Two-step verification,
 Social sign-in and IP rules:
 

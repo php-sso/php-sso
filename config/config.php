@@ -113,6 +113,11 @@ return [
     // nobody can lock an app out by spamming its client id from elsewhere. Set `enabled` to false to switch it off.
     'client_auth_throttle' => ['enabled' => true, 'per_client_ip' => 10, 'per_ip' => 30, 'window_seconds' => 900],
 
+    // Requests for a device code at /device_authorization, from one address. A device app has no secret to get wrong, so the
+    // limit above never stops it. Past `per_ip` requests within the window that address gets 429 until old requests leave
+    // the window. Many devices behind one address (an office, a school) share it: raise `per_ip` for them.
+    'device_authorization_throttle' => ['enabled' => true, 'per_ip' => 20, 'window_seconds' => 600],
+
     // Scopes and the claims each one unlocks (sub is always included).
     'scopes' => [
         'openid' => [],

@@ -23,6 +23,7 @@ final class Migrations
             new AddAccountTypes(),
             new AddResourceAddress(),
             new AddClientFrontchannelLogout(),
+            new CreateDeviceAuthorizationLog(),
         ];
     }
 }

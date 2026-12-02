@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PhpSso\Store\Sql;
 
-use PhpSso\Store\{AuditLog, Backup, LogoutRetries, PasswordResets, ClientAuthFailures, Clients, Consents, DeviceFailures, Groups, HttpCache, Identities, IpRules, LoginAttempts, Maintenance, MfaFactors, Relations, Roles, SamlConnections, SamlRequests, ScimClients, ScimEvents, ScimGroups, ScimUsers, Scopes, Sessions, Settings, Storage, StorageOptions, Users};
+use PhpSso\Store\{AuditLog, Backup, LogoutRetries, PasswordResets, ClientAuthFailures, Clients, Consents, DeviceAuthorizationLog, DeviceFailures, Groups, HttpCache, Identities, IpRules, LoginAttempts, Maintenance, MfaFactors, Relations, Roles, SamlConnections, SamlRequests, ScimClients, ScimEvents, ScimGroups, ScimUsers, Scopes, Sessions, Settings, Storage, StorageOptions, Users};
 use PhpSso\OAuthServer\Grant\AuthorizationCodeStore;
 use PhpSso\OAuthServer\Grant\RefreshTokenStore;
 use PhpSso\OAuthServer\Grant\DeviceAuthorizationStore;
@@ -128,6 +128,11 @@ final class SqlStorage implements Storage
     public function deviceFailures(): DeviceFailures
     {
         return $this->made[__FUNCTION__] ??= new SqlDeviceFailures($this->db);
+    }
+
+    public function deviceAuthorizationLog(): DeviceAuthorizationLog
+    {
+        return $this->made[__FUNCTION__] ??= new SqlDeviceAuthorizationLog($this->db);
     }
 
     public function maintenance(): Maintenance

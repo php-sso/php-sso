@@ -16,6 +16,7 @@ use PhpSso\Auth\RequiredActionController;
 use PhpSso\Auth\SamlController;
 use PhpSso\Auth\SocialController;
 use PhpSso\OAuth\ClientAuthThrottle;
+use PhpSso\OAuth\DeviceAuthorizationThrottle;
 use PhpSso\OAuth\DevicePage;
 use PhpSso\Net\ClientIp;
 use PhpSso\Store\Clients;
@@ -63,6 +64,7 @@ final class Sso
         private RequiredActions $requiredActions,
         private ClientAuthThrottle $clientAuthThrottle,
         private Impersonation $impersonation,
+        private DeviceAuthorizationThrottle $deviceThrottle,
         private ?PasswordResetController $passwordReset = null,
     ) {
     }
@@ -179,6 +181,18 @@ final class Sso
                 429,
                 ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache', 'Retry-After' => (string) $wait],
             );
+        }
+
+        if ($path === '/device_authorization') {
+            $wait = $this->deviceThrottle->lockedFor($ip);
+            if ($wait !== null) {
+                return new JsonResponse(
+                    ['error' => 'temporarily_unavailable', 'error_description' => 'Too many device codes were asked for from this address. Try again later.'],
+                    429,
+                    ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache', 'Retry-After' => (string) $wait],
+                );
+            }
+            $this->deviceThrottle->record($ip);
         }
 
         $response = match ($path) {
