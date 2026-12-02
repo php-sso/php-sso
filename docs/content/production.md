@@ -18,6 +18,7 @@ The production image runs Apache as an unprivileged user on port 8080. Mount a v
 | `ADMIN_USERNAME` | Username of the first administrator (optional, `admin` by default: 2 to 64 letters, digits or `_ . @ -`) |
 | `ADMIN_PASSWORD` | Password of the first administrator (required while the database is empty) |
 | `ADMIN_EMAIL` | Email of that administrator (optional) |
+| `SSO_KEYS_DIR` | Where the signing keys and the key for the saved authenticator secrets are kept, default `var/keys`. Back it up with the database |
 | `SSO_APP_NAME` | Name shown on the pages |
 | `SSO_LOGIN_IDENTIFIER` | What people type to sign in: `username` (default), `email` or `username_or_email`. The email modes need a different email address per user: an address shared by two people matches no one |
 | `SSO_GOOGLE_CLIENT_ID`, `SSO_GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google" |

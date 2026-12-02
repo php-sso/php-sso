@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- **`SSO_KEYS_DIR`** sets where the signing keys and `mfa.key` are kept (default `var/keys`), for installations that mount the folder somewhere else. The tests also use it to run `bin/keys`, `bin/backup` and `bin/restore` for real: a key rotation, and a restore into a new database and key folder that checks a token signed before the rotation still verifies, and that the password, an authenticator code and a recovery code still work.
 - **Device code limit.** One address may ask for 20 device codes at `/device_authorization` in 10 minutes, then gets `429` with `Retry-After`. Before, only failed client authentication was limited, which a public device client never has, so anyone could fill the database with pending codes. Set in `config/config.php` (`device_authorization_throttle`, with `enabled`, `per_ip` and `window_seconds`). Migration 0013 adds `device_authorization_log`. See [Sign-in protection](docs/content/sign-in/protection.md).
 - **Audit log export.** The audit page has **Export CSV** and **Export JSON lines** buttons that download what the current filters show (up to 100,000 entries). CSV cells that start with `=`, `+`, `-` or `@` are protected against spreadsheet formulas. A download is recorded as `audit.export`. See [Audit log](docs/content/security/audit-log.md).
 
