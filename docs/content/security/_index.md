@@ -35,7 +35,7 @@ Related, described where they belong:
 
 ## What is not there yet
 
-- The [audit log]({{< relref "security/audit-log.md" >}}) is in the same database as the data it describes, so it is not proof against someone who can change the database: stream it elsewhere for that. See also [Not production ready]({{< relref "not-production-ready.md" >}}).
+- The [audit log]({{< relref "security/audit-log.md" >}}) is in the same database as the data it describes, so it is not proof against someone who can change the database: stream it elsewhere for that. See also [Security review]({{< relref "security-review.md" >}}).
 - php-sso has not had an independent security review. The code and the tests are public, and the Basic OP plan of the OpenID Connect conformance
   suite can be run against it (`conformance/README.md` says what has been run), but neither is an independent review.
 

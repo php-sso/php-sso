@@ -37,7 +37,7 @@ It is the author's own analysis, not an independent review.
 
 ## Demo defaults that are public
 
-This project is a demo and a starting point, and the README lists what is missing for production ("Not production ready"). The
+The development setup ships public demo values, and the README links the production status page ("Security review"). The
 following are well known and must never be used on a real installation:
 
 - The seed credentials: the administrator `admin` / `admin123`, the user `alice` / `password123`, and the demo client secrets.

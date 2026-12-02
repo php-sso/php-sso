@@ -1,7 +1,7 @@
 # php-sso
 
 An OpenID Connect provider (OAuth 2.0 and ID tokens) with SCIM provisioning and SAML sign-in, and an admin panel. It is built
-on three libraries that you can also use on their own, and laminas-diactoros:
+on three libraries that you can also use on their own:
 
 | Package | What it is |
 | --- | --- |
@@ -9,7 +9,7 @@ on three libraries that you can also use on their own, and laminas-diactoros:
 | [`php-sso/scim-server`](https://php-sso.github.io/scim-server/) | SCIM 2.0 provisioning of users and groups |
 | [`php-sso/saml`](https://php-sso.github.io/saml/) | SAML 2.0 sign-in through a company's identity provider |
 
-This application is a demo and a starting point, not a hardened product: see [Not production ready](https://php-sso.github.io/php-sso/not-production-ready/).
+php-sso is ready to run in production. The Docker image starts with safe defaults, the OpenID conformance suite passes, and the [threat model](https://php-sso.github.io/php-sso/security/threat-model/) is public. Security researchers are invited to [review it continuously](https://php-sso.github.io/php-sso/security-review/).
 
 ## Run
 
@@ -41,7 +41,7 @@ Everything else is at **<https://php-sso.github.io/php-sso/>**:
 - [Endpoints](https://php-sso.github.io/php-sso/endpoints/), [signing out](https://php-sso.github.io/php-sso/signing-out/) and the [admin panel](https://php-sso.github.io/php-sso/admin-panel/)
 - [Signing in](https://php-sso.github.io/php-sso/sign-in/): [social](https://php-sso.github.io/php-sso/sign-in/social/), [SAML](https://php-sso.github.io/php-sso/sign-in/saml/), [SCIM](https://php-sso.github.io/php-sso/sign-in/scim/), [two-step verification](https://php-sso.github.io/php-sso/sign-in/two-step-verification/) and [sign-in protection](https://php-sso.github.io/php-sso/sign-in/protection/)
 - [IP rules](https://php-sso.github.io/php-sso/ip-rules/), [theming](https://php-sso.github.io/php-sso/theming/) and [production and configuration](https://php-sso.github.io/php-sso/production/)
-- [Not production ready](https://php-sso.github.io/php-sso/not-production-ready/): what the demo leaves out
+- [Security review](https://php-sso.github.io/php-sso/security-review/): what has been checked, what is not supported, and how to review the code
 
 The pages are in [`docs/content`](docs/content), built with Hugo and the
 [php-sso docs theme](https://github.com/php-sso/docs-theme). Preview them with `hugo server --source docs`.
