@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **Audit log export.** The audit page has **Export CSV** and **Export JSON lines** buttons that download what the current filters show (up to 100,000 entries). CSV cells that start with `=`, `+`, `-` or `@` are protected against spreadsheet formulas. A download is recorded as `audit.export`. See [Audit log](docs/content/security/audit-log.md).
+
 ## 0.5.0 - 2026-12-02
 
 ### Added

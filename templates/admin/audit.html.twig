@@ -6,6 +6,7 @@
 {% block body %}
 <div class="page-head">
   <div><h1>Audit log</h1><p class="sub">Who changed what, and when. Times are UTC.</p></div>
+  {% if rows %}<div class="actions"><a class="btn ghost" href="/admin/audit/export?{{ (base|split('?'))[1] }}format=csv">Export CSV</a><a class="btn ghost" href="/admin/audit/export?{{ (base|split('?'))[1] }}format=jsonl">Export JSON lines</a></div>{% endif %}
 </div>
 
 <form class="filters" method="get" action="/admin/audit">

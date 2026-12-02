@@ -9,6 +9,7 @@ use PhpSso\Integration\Saml\SpKeys;
 use PhpSso\Mail\MailFailed;
 use PhpSso\Audit\AdminActions;
 use PhpSso\Audit\Audit;
+use PhpSso\Audit\AuditExport;
 use PhpSso\Store\AuditLog;
 use PhpSso\Auth\Impersonation;
 use PhpSso\Auth\LoginThrottle;
@@ -167,6 +168,7 @@ final class AdminController
             ['GET', '#^/$#', 'dashboard'],
 
             ['GET', '#^/audit$#', 'auditList'],
+            ['GET', '#^/audit/export$#', 'auditExport'],
             ['POST', '#^/sessions/([0-9a-f]{32})/end$#', 'sessionEnd'],
 
             ['GET', '#^/scopes$#', 'scopeList'],
@@ -301,9 +303,14 @@ final class AdminController
 
     private const AUDIT_PAGE_SIZE = 50;
 
-    private function auditList(ServerRequestInterface $request): ResponseInterface
+    /**
+     * The filters of the audit page, from the query string.
+     *
+     * @param array<array-key, mixed> $query
+     * @return array{filter: array<string, string>, from: ?int, to: ?int, search: array<string, int|string>}
+     */
+    private function auditFilters(array $query): array
     {
-        $query = $request->getQueryParams();
         $filter = [];
         foreach (['action', 'actor', 'target'] as $key) {
             $value = trim(is_string($query[$key] ?? null) ? $query[$key] : '');
@@ -313,7 +320,32 @@ final class AdminController
         }
         $from = self::day($query['from'] ?? null, false);
         $to = self::day($query['to'] ?? null, true);
-        $search = $filter + ($from !== null ? ['since' => $from] : []) + ($to !== null ? ['until' => $to] : []);
+
+        return ['filter' => $filter, 'from' => $from, 'to' => $to, 'search' => $filter + ($from !== null ? ['since' => $from] : []) + ($to !== null ? ['until' => $to] : [])];
+    }
+
+    /** The audit log as a file, for the filters on the page. Taking the log out is itself written to the log. */
+    private function auditExport(ServerRequestInterface $request): ResponseInterface
+    {
+        $query = $request->getQueryParams();
+        $format = $query['format'] ?? null;
+        if ($format !== 'csv' && $format !== 'jsonl') {
+            return $this->notFound('Export format');
+        }
+        $file = (new AuditExport($this->auditLog))->export($this->auditFilters($query)['search'], $format);
+        $this->audit->record('audit.export', $this->admin, $this->clientIp->of($request), null, null, null, ['format' => $format, 'entries' => $file['rows']] + ($file['truncated'] ? ['truncated' => true] : []));
+
+        return new TextResponse($file['body'], 200, [
+            'Content-Type' => $file['content_type'],
+            'Content-Disposition' => 'attachment; filename="audit-log-' . gmdate('Ymd-His') . '.' . $file['extension'] . '"',
+            'X-Export-Truncated' => $file['truncated'] ? '1' : '0',
+        ]);
+    }
+
+    private function auditList(ServerRequestInterface $request): ResponseInterface
+    {
+        $query = $request->getQueryParams();
+        ['filter' => $filter, 'from' => $from, 'to' => $to, 'search' => $search] = $this->auditFilters($query);
 
         $pager = new Pager($this->auditLog->count($search), self::AUDIT_PAGE_SIZE, $query['page'] ?? 1);
         $keep = array_filter($filter + ['from' => $from !== null ? gmdate('Y-m-d', $from) : '', 'to' => $to !== null ? gmdate('Y-m-d', $to) : '']);

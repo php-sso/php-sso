@@ -23,6 +23,7 @@ actions, a few details. The names are copied into the entry, so it still says `c
 | `scim_client`, `saml_connection`, `consent` | `create`, `update`, `delete`; `rotate_token` for SCIM; `ask_everyone_again` for a notice |
 | `security` | `accounts`, `settings`, `reset_failures`, `mfa_policy`, `social`: the sign-in protection pages (an entry names the fields that were saved, not their values; `mfa_policy` also says which policy) |
 | `account` | What people do to their own account: `profile_update`, `password_change`, `mfa_enable`, `mfa_disable`, `mfa_recovery_codes`, `social_unlink`, `password_reset` (a new password chosen with an emailed link), `session_end`, `sessions_end_others` |
+| `audit` | `export`: someone downloaded the log (the entry says the format and how many entries it held) |
 | `logout` | `undelivered`: an app did not accept a [logout notification](../../signing-out/) after every attempt. The person is `system` |
 | `keys`, `backup` | From the command line: `keys.rotate`, `keys.prune`, `keys.saml_stage`, `keys.saml_activate`, `keys.saml_discard`, `backup.create`, `backup.restore`. The person is `cli:` and the name of the user who ran the command |
 
@@ -31,6 +32,13 @@ An entry is written only when the change was made. A form that was refused, a pa
 **What is never recorded:** a password, a secret, a token, or anything else that was typed into a form, except the few values named above (the administrator flag, the type and range of an IP rule,
 the MFA policy). Looking at pages is not recorded either, and neither are sign-ins: those are in the sign-in history on the dashboard, with the failures and the blocks.
 Linking an outside account (Google, GitHub) from the account page is not recorded yet; unlinking is.
+
+## Exporting it
+
+The **Export CSV** and **Export JSON lines** buttons on the audit page download what the filters show, newest first. CSV opens in a spreadsheet (times in UTC, as
+`2026-11-22T08:47:03Z`; a cell that starts with `=`, `+`, `-` or `@` gets a `'` in front, so a name typed by someone cannot run as a formula). JSON Lines has one JSON object per line, the same
+fields as [the stream below](#sending-it-somewhere-else). A file holds at most 100,000 entries: narrow the dates to get the rest (the response header `X-Export-Truncated` is `1` when it was cut).
+Downloading the log is itself recorded, as `audit.export`.
 
 ## How long it is kept
 
