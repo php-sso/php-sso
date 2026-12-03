@@ -152,7 +152,7 @@ Templates run with `strict_variables`: using a variable that does not exist is a
 | Password | `POST /account/password` | `_csrf`, `current_password`, `new_password`, `confirm_password` |
 | Device code (`device`) | `POST /device` | `_csrf`, `user_code`, and `action` (`approve` or `deny`) on the confirm step |
 | Sign out of this browser (`logout`) | `POST /logout` | `_csrf` |
-| Confirm sign-out (`logout_confirm`) | `POST /end-session` | `_csrf` and every entry of `fields` |
+| Confirm sign-out (`logout_confirm`) | `POST /end-session` | `_csrf`, `confirmed` with the value `1`, and every entry of `fields` |
 | Sign out one session | `POST /account/sessions/{id}/end` | `_csrf` |
 | Sign out all others | `POST /account/sessions/end-others` | `_csrf` |
 

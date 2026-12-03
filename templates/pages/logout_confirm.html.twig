@@ -7,6 +7,8 @@
   <p>{{ user.name }}, {% if client_name %}<b>{{ client_name }}</b> asked to sign you out.{% else %}do you want to sign out?{% endif %}</p>
   <form method="post" action="/end-session" class="actions">
     <input type="hidden" name="_csrf" value="{{ csrf }}">
+    {# Without it, /end-session only asks again. #}
+    <input type="hidden" name="confirmed" value="1">
     {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
     <button class="btn">Sign out</button>
     <a class="btn ghost" href="/account">Stay signed in</a>

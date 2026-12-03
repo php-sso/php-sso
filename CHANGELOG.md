@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- **Signing out from an app no longer loops.** When an app sent someone to `/end-session` without an `id_token_hint`, pressing **Sign out** on the "Sign out?" page showed the same page again and the session never ended: the form did not send the `confirmed=1` that the endpoint needs. Themes that override `logout_confirm` must add `<input type="hidden" name="confirmed" value="1">` to their form too.
+
 ## 0.6.0 - 2026-12-02
 
 ### Added
